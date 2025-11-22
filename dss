@@ -1,0 +1,374 @@
+6.
+/* sparse_matrix.c */
+#include <stdio.h>
+
+int main() {
+    int row = 4, col = 5;
+    int a[4][5] = {
+        {0,0,3,0,0},
+        {22,0,0,0,0},
+        {0,0,0,0,0},
+        {0,14,0,0,0}
+    };
+    // Build triplet list
+    int triplet[20][3]; // [i][0]=r, [i][1]=c, [i][2]=val]
+    int k=0;
+    for(int i=0;i<row;i++){
+        for(int j=0;j<col;j++){
+            if(a[i][j] != 0) {
+                triplet[k][0] = i;
+                triplet[k][1] = j;
+                triplet[k][2] = a[i][j];
+                k++;
+            }
+        }
+    }
+    printf("Triplet representation (row col value):\n");
+    for(int i=0;i<k;i++) printf("%d %d %d\n", triplet[i][0], triplet[i][1], triplet[i][2]);
+    return 0;
+}
+7.
+/* stack_array.c */
+#include <stdio.h>
+#include <stdlib.h>
+#define MAX 100
+
+typedef struct {
+    int arr[MAX];
+    int top;
+} Stack;
+
+void init(Stack *s) { s->top = -1; }
+int isEmpty(Stack *s) { return s->top == -1; }
+int isFull(Stack *s) { return s->top == MAX-1; }
+
+void push(Stack *s, int val) {
+    if(isFull(s)) { printf("Stack Overflow\n"); return; }
+    s->arr[++s->top] = val;
+}
+
+int pop(Stack *s) {
+    if(isEmpty(s)) { printf("Stack Underflow\n"); return -1; }
+    return s->arr[s->top--];
+}
+
+int peek(Stack *s) {
+    if(isEmpty(s)) { printf("Empty\n"); return -1; }
+    return s->arr[s->top];
+}
+
+int main() {
+    Stack s; init(&s);
+    push(&s,10); push(&s,20); push(&s,30);
+    printf("Top: %d\n", peek(&s));
+    printf("Pop: %d\n", pop(&s));
+    printf("Pop: %d\n", pop(&s));
+    return 0;
+}
+8.
+/* balanced_parentheses.c */
+#include <stdio.h>
+#include <string.h>
+
+Int isMatching(char a, char b) {
+    Return (a==’(‘ && b==’)’) || (a==’[‘ && b==’]’) || (a==’{‘ && b==’}’);
+}
+
+Int isBalanced(const char *exp) {
+    Char stack[1000];
+    Int top = -1;
+    For(int i=0; exp[i]; i++) {
+        Char ch = exp[i];
+        If(ch==’(‘ || ch==’[‘ || ch==’{‘) stack[++top] = ch;
+        Else if(ch==’)’ || ch==’]’ || ch==’}’) {
+            If(top==-1) return 0;
+            If(!isMatching(stack[top--], ch)) return 0;
+        }
+    }
+    Return top == -1;
+}
+
+Int main() {
+    Char s1[] = “{[()]}”;
+    Char s2[] = “{[(])}”;
+    Printf(“%s -> %s\n”, s1, isBalanced(s1) ? “Balanced” : “Not Balanced”);
+    Printf(“%s -> %s\n”, s2, isBalanced(s2) ? “Balanced” : “Not Balanced”);
+    Return 0;
+}
+9.
+/* reverse_string_stack.c */
+#include <stdio.h>
+#include <string.h>
+
+void reverse(char *s) {
+    int n = strlen(s);
+    char stack[1000];
+    int top=-1;
+    for(int i=0;i<n;i++) stack[++top]=s[i];
+    for(int i=0;i<n;i++) s[i] = stack[top--];
+}
+
+int main() {
+    char s[] = "hello world";
+    printf("Original: %s\n", s);
+    reverse(s);
+    printf("Reversed: %s\n", s);
+    return 0;
+}
+10.
+/* queue_circular.c */
+#include <stdio.h>
+#define MAX 5
+
+typedef struct {
+    int arr[MAX];
+    int front, rear, size;
+} Queue;
+
+void initQ(Queue *q) { q->front = 0; q->rear = -1; q->size = 0; }
+int isFullQ(Queue *q) { return q->size == MAX; }
+int isEmptyQ(Queue *q) { return q->size == 0; }
+void enqueue(Queue *q, int val) {
+    if(isFullQ(q)) { printf("Queue Full\n"); return; }
+    q->rear = (q->rear + 1) % MAX;
+    q->arr[q->rear] = val;
+    q->size++;
+}
+int dequeue(Queue *q) {
+    if(isEmptyQ(q)) { printf("Queue Empty\n"); return -1; }
+    int val = q->arr[q->front];
+    q->front = (q->front + 1) % MAX;
+    q->size--;
+    return val;
+}
+
+int main() {
+    Queue q; initQ(&q);
+    enqueue(&q,10); enqueue(&q,20); enqueue(&q,30);
+    printf("Size: %d\n", q.size);
+    printf("Dequeue: %d\n", dequeue(&q));
+    printf("Size after dequeue: %d\n", q.size);
+    return 0;
+}q
+11. same as 10
+12.
+/* bst_basic.c */
+#include <stdio.h>
+#include <stdlib.h>
+
+typedef struct Node {
+    int key;
+    struct Node *left, *right;
+} Node;
+
+Node* newNode(int key) {
+    Node* n = (Node*)malloc(sizeof(Node));
+    n->key = key; n->left = n->right = NULL;
+    return n;
+}
+
+Node* insert(Node* root, int key) {
+    if(root==NULL) return newNode(key);
+    if(key < root->key) root->left = insert(root->left, key);
+    else if(key > root->key) root->right = insert(root->right, key);
+    return root;
+}
+
+Node* search(Node* root, int key) {
+    if(root == NULL || root->key == key) return root;
+    if(key < root->key) return search(root->left, key);
+    return search(root->right, key);
+}
+
+int findMin(Node* root) {
+    if(root==NULL) return -1;
+    while(root->left) root = root->left;
+    return root->key;
+}
+
+int findMax(Node* root) {
+    if(root==NULL) return -1;
+    while(root->right) root = root->right;
+    return root->key;
+}
+
+int main() {
+    Node *root = NULL;
+    int vals[] = {50,30,20,40,70,60,80};
+    for(int i=0;i<7;i++) root = insert(root, vals[i]);
+    printf("Min: %d, Max: %d\n", findMin(root), findMax(root));
+    int x = 40;
+    printf("Search %d: %s\n", x, search(root,x) ? "Found" : "Not Found");
+    return 0;
+}
+13.
+/* bst_more.c */
+#include <stdio.h>
+#include <stdlib.h>
+
+Typedef struct Node { int key; struct Node *l,*r;} Node;
+Node* newNode(int k){ Node* n = malloc(sizeof(Node)); n->key=k; n->l=n->r=NULL; return n;}
+Node* insert(Node* root,int k){ if(!root) return newNode(k); if(k<root->key) root->l=insert(root->l,k); else if(k>root->key) root->r=insert(root->r,k); return root;}
+Int countNodes(Node* r){ if(!r) return 0; return 1+countNodes(r->l)+countNodes(r->r); }
+Int countLeaves(Node* r){ if(!r) return 0; if(!r->l && !r->r) return 1; return countLeaves(r->l)+countLeaves(r->r); }
+Int depth(Node* r){ if(!r) return 0; int dl=depth(r->l), dr=depth(r->r); return 1 + (dl>dr?dl:dr); }
+
+Int main(){
+    Node* root = NULL;
+    Int vals[] = {50,30,20,40,70,60,80};
+    For(int i=0;i<7;i++) root = insert(root, vals[i]);
+    Printf(“Nodes: %d\n”, countNodes(root));
+    Printf(“Leaves: %d\n”, countLeaves(root));
+    Printf(“Depth (height): %d\n”, depth(root));
+    Return 0;
+}
+14.
+/* tree_traversals.c */
+#include <stdio.h>
+#include <stdlib.h>
+Typedef struct Node{int key; struct Node *l,*r;} Node;
+Node* newNode(int k){Node* n=malloc(sizeof(Node)); n->key=k; n->l=n->r=NULL; return n;}
+Void preorder(Node* r){ if(!r) return; printf(“%d “, r->key); preorder(r->l); preorder(r->r); }
+Void inorder(Node* r){ if(!r) return; inorder(r->l); printf(“%d “, r->key); inorder(r->r); }
+Void postorder(Node* r){ if(!r) return; postorder(r->l); postorder(r->r); printf(“%d “, r->key); }
+
+Int main(){
+    Node *root = newNode(1);
+    Root->l = newNode(2); root->r = newNode(3);
+    Root->l->l = newNode(4); root->l->r = newNode(5);
+    Printf(“Preorder: “); preorder(root); printf(“\n”);
+    Printf(“Inorder: “); inorder(root); printf(“\n”);
+    Printf(“Postorder: “); postorder(root); printf(“\n”);
+    Return 0;
+}
+15.
+/* insertion_sort.c */
+#include <stdio.h>
+
+void insertionSort(int a[], int n) {
+    for(int i=1;i<n;i++){
+        int key = a[i];
+        int j = i-1;
+        while(j>=0 && a[j] > key){
+            a[j+1] = a[j];
+            j--;
+        }
+        a[j+1] = key;
+    }
+}
+
+int main(){
+    int a[] = {12,11,13,5,6};
+    int n = sizeof(a)/sizeof(a[0]);
+    insertionSort(a,n);
+    for(int i=0;i<n;i++) printf("%d ", a[i]); printf("\n");
+    return 0;
+}
+16.
+/* bubble_sort.c */
+#include <stdio.h>
+
+Void bubbleSort(int a[], int n) {
+    For(int i=0;i<n-1;i++){
+        Int swapped = 0;
+        For(int j=0;j<n-1-i;j++){
+            If(a[j] > a[j+1]) { int t=a[j]; a[j]=a[j+1]; a[j+1]=t; swapped=1; }
+        }
+        If(!swapped) break;
+    }
+}
+
+Int main(){
+    Int a[] = {64,34,25,12,22,11,90};
+    Int n = sizeof(a)/sizeof(a[0]);
+    bubbleSort(a,n);
+    for(int i=0;i<n;i++) printf(“%d “, a[i]); printf(“\n”);
+    return 0;
+}
+17.
+/* selection_sort.c */
+#include <stdio.h>
+
+Void selectionSort(int a[], int n) {
+    For(int i=0;i<n-1;i++){
+        Int minIdx = i;
+        For(int j=i+1;j<n;j++) if(a[j] < a[minIdx]) minIdx = j;
+        Int t = a[i]; a[i] = a[minIdx]; a[minIdx] = t;
+    }
+}
+
+Int main(){
+    Int a[] = {64,25,12,22,11};
+    Int n = sizeof(a)/sizeof(a[0]);
+    selectionSort(a,n);
+    for(int i=0;i<n;i++) printf(“%d “, a[i]); printf(“\n”);
+    return 0;
+}
+18.
+/* linear_search.c */
+#include <stdio.h>
+
+Int linearSearch(int a[], int n, int key) {
+    For(int i=0;i<n;i++) if(a[i]==key) return i;
+    Return -1;
+}
+
+Int main(){
+    Int a[] = {2,4,0,1,9};
+    Int n = sizeof(a)/sizeof(a[0]);
+    Int key=1;
+    Int idx = linearSearch(a,n,key);
+    If(idx==-1) printf(“Not found\n”); else printf(“Found at index %d\n”, idx);
+    Return 0;
+}
+19.
+/* binary_search.c */
+#include <stdio.h>
+
+Int binarySearch(int a[], int n, int key) {
+    Int l=0, r=n-1;
+    While(l<=r) {
+        Int mid = l + (r-l)/2;
+        If(a[mid]==key) return mid;
+        Else if(a[mid] < key) l = mid+1;
+        Else r = mid-1;
+    }
+    Return -1;
+}
+
+Int main(){
+    Int a[] = {1,2,3,4,5,6,7,8};
+    Int n = sizeof(a)/sizeof(a[0]);
+    Int key = 5;
+    Int idx = binarySearch(a,n,key);
+    If(idx==-1) printf(“Not found\n”); else printf(“Found at %d\n”, idx);
+    Return 0;
+}
+20.
+/* linear_search_sorted.c */
+#include <stdio.h>
+
+int linearSearchSorted(int a[], int n, int key) {
+    for(int i=0;i<n;i++){
+        if(a[i]==key) return i;
+        if(a[i] > key) return -1; // early stop
+    }
+    return -1;
+}
+
+int main(){
+    int a[] = {1,3,5,7,9};
+    int n = sizeof(a)/sizeof(a[0]);
+    printf("%d\n", linearSearchSorted(a,n,7)); // index
+    printf("%d\n", linearSearchSorted(a,n,8)); // -1
+    return 0;
+}
+21.same as 18
+
+
+
+
+
+
+
+
